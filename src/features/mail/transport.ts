@@ -9,12 +9,14 @@ export type OutgoingEmail = {
   text: string;
   ics: string | null;
   unsubscribeUrl: string | null;
+  notificationId: number | null;
 };
 export type Send = (email: OutgoingEmail) => Promise<void>;
 
 const LOCAL = new Set(["localhost", "127.0.0.1", "::1"]);
 
 export function createSender(config: MailConfig): { send: Send; close: () => void } {
+  const { owner } = config;
   const domain = config.user.split("@")[1] ?? config.host;
   const transport = nodemailer.createTransport({
     host: config.host,
@@ -31,10 +33,13 @@ export function createSender(config: MailConfig): { send: Send; close: () => voi
   });
   return {
     async send(email) {
-      await transport.sendMail({
+      // Thông báo gửi hàng loạt thì chủ câu lạc bộ có một bản riêng, xem expandDueNotifications.
+      const cc = owner && email.notificationId === null && owner.address !== email.toAddress ? owner : undefined;
+      const { rejectedErrors = [] } = await transport.sendMail({
         from: config.from,
         // Dạng đối tượng để địa chỉ không bị tách thành nhiều người nhận.
         to: { name: "", address: email.toAddress },
+        cc,
         subject: email.subject,
         text: email.text,
         html: email.html,
@@ -49,6 +54,9 @@ export function createSender(config: MailConfig): { send: Send; close: () => voi
         }),
         ...(email.ics && { icalEvent: { method: "PUBLISH", filename: "lich.ics", content: email.ics } }),
       });
+      // Có cc thì máy chủ mail nhận thư ngay cả khi địa chỉ chính bị từ chối, nên phải tự kiểm tra.
+      const refused = rejectedErrors.find((e) => e.recipient === email.toAddress);
+      if (refused) throw refused;
     },
     close: () => transport.close(),
   };

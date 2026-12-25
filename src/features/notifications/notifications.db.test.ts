@@ -53,6 +53,19 @@ describe("báo sự kiện mới", () => {
     expect(sent[0]!.unsubscribeUrl).not.toBe(sent[1]!.unsubscribeUrl);
   });
 
+  it("chủ câu lạc bộ nhận đúng một bản, không kèm link ngừng nhận tin của ai", async () => {
+    const send = async (e: OutgoingEmail) => void sent.push(e);
+    const options = { now: () => start, siteUrl, send };
+    await createEvent(db, input(), { announceAt: start, reminders: [] }, start);
+    await runMailTick(db, { ...options, ownerEmail: "chu@example.org" });
+    expect(sent.map((e) => e.toAddress)).toEqual(["an@example.org", "binh@example.org", "chu@example.org"]);
+    expect(sent[2]!.unsubscribeUrl).toBeNull();
+    sent = [];
+    await createEvent(db, input({ title: "Chủ cũng là hội viên" }), { announceAt: start, reminders: [] }, start);
+    await runMailTick(db, { ...options, ownerEmail: "an@example.org" });
+    expect(sent.map((e) => e.toAddress)).toEqual(["an@example.org", "binh@example.org"]);
+  });
+
   it("hai tiến trình chạy cùng lúc vẫn chỉ gửi một lần", async () => {
     await createEvent(db, input(), { announceAt: start, reminders: [] }, start);
     await Promise.all([tick(start), tick(start), tick(start)]);

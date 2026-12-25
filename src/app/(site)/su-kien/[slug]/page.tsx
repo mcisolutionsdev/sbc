@@ -9,6 +9,7 @@ import { EVENT_TYPE_LABEL } from "@/lib/event-types";
 import { getEvent, type EventView } from "@/lib/queries";
 import { buildMetadata, eventLd } from "@/lib/seo";
 import { PAGES } from "@/lib/site";
+import { turnstileConfig } from "@/lib/turnstile";
 
 const summary = (e: EventView) =>
   `${EVENT_TYPE_LABEL[e.type]} của SBC Đại Việt, ${timeRange(e)} ${weekday(e.day)} ngày ${formatDate(e.day)}, ${e.place}.`;
@@ -38,7 +39,7 @@ export default async function EventPage({ params }: PageProps<"/su-kien/[slug]">
         <section id="dang-ky" className="panel">
           <h2>{event.isOpen ? "Đăng ký tham dự" : event.cancelledAt ? "Sự kiện đã huỷ" : "Đã đóng đăng ký"}</h2>
           {event.isOpen ? (
-            <SubmissionForm kind="SIGNUP" eventId={event.id} submitLabel="Gửi đăng ký" />
+            <SubmissionForm siteKey={turnstileConfig()?.siteKey} kind="SIGNUP" eventId={event.id} submitLabel="Gửi đăng ký" />
           ) : (
             <>
               <p className="hint">

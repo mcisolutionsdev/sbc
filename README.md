@@ -29,8 +29,16 @@ các máy đang đăng nhập sẽ bị đăng xuất.
   chỉ bật khi có người truy cập.
 - Ai gửi form trên web cũng nhận email xác nhận, tối đa 5 email mỗi giờ cho một địa chỉ. Nội dung ở
   `src/features/submissions/confirmation.ts`.
+- `MAIL_CC` nhận bản sao: email gửi cho một người thì cc thẳng, nên người nhận thấy địa chỉ này; thông
+  báo gửi cho nhiều hội viên thì chỉ nhận một bản cho mỗi thông báo.
 - Máy chủ mail lỗi thì tự thử lại sau 5 phút. Địa chỉ không tồn tại thì ghi lỗi, không thử lại;
   xem ở trang chi tiết của từng thông báo.
+
+## Chặn bot
+
+Điền `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` thì mọi form công khai hiện ô kiểm tra của Cloudflare
+và máy chủ kiểm lại trước khi lưu. Tên miền của web phải có trong danh sách của khoá trên Cloudflare. Khi
+đã bật, form cần JavaScript. Thiếu một trong hai khoá thì coi như chưa bật.
 
 ## Bài viết, ảnh và video
 

@@ -121,7 +121,7 @@ export function composeNotification(n: Composable, event: FullEvent | null, unsu
 }
 
 /** Biến các thông báo đến giờ thành email trong hàng đợi. Nhiều tiến trình cùng chạy cũng chỉ một bên nhận việc. */
-export async function expandDueNotifications(db: PrismaClient, now: Date, siteUrl: string): Promise<number> {
+export async function expandDueNotifications(db: PrismaClient, now: Date, siteUrl: string, ownerEmail?: string): Promise<number> {
   const due = await db.notification.findMany({ where: { status: "SCHEDULED", sendAt: { lte: now } }, select: { id: true }, orderBy: { sendAt: "asc" }, take: 20 });
   let expanded = 0;
   for (const { id } of due) {
@@ -136,6 +136,9 @@ export async function expandDueNotifications(db: PrismaClient, now: Date, siteUr
           return;
         }
         const recipients = await findRecipients(tx, n.audience, n.eventId);
+        // Một bản riêng thay vì cc vào từng email: chủ câu lạc bộ không nhận hàng trăm thư giống nhau,
+        // và không bấm nhầm link ngừng nhận tin của hội viên.
+        if (ownerEmail && recipients.length > 0 && !recipients.some((r) => r.email === ownerEmail)) recipients.push({ email: ownerEmail, unsubToken: null });
         await tx.email.createMany({
           data: recipients.map((r) => ({
             ...composeNotification(n, n.event, r.unsubToken, siteUrl),

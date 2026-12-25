@@ -9,11 +9,11 @@ export const BATCH = 20;
 const STALE_MS = 10 * MINUTE;
 const SERVER_RETRY_MS = 5 * MINUTE;
 
-type Options = { now: () => Date; siteUrl: string; send: Send };
+type Options = { now: () => Date; siteUrl: string; send: Send; /** Nhận một bản của mỗi thông báo hàng loạt. */ ownerEmail?: string };
 export type TickResult = { sent: number; failed: number; serverError: string | null };
 
-export async function runMailTick(db: PrismaClient, { now, siteUrl, send }: Options): Promise<TickResult> {
-  await expandDueNotifications(db, now(), siteUrl);
+export async function runMailTick(db: PrismaClient, { now, siteUrl, send, ownerEmail }: Options): Promise<TickResult> {
+  await expandDueNotifications(db, now(), siteUrl, ownerEmail);
 
   // Email kẹt ở "đang gửi" vì máy chủ tắt giữa chừng thì đưa lại vào hàng đợi.
   await db.email.updateMany({

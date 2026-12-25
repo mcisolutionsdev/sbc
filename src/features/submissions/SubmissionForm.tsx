@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { submitForm, type FormState } from "./actions";
 import type { Kind } from "./schema";
+import { Turnstile } from "./Turnstile";
 
 type FieldProps = {
   name: string;
@@ -62,9 +63,11 @@ type Props = {
   today?: string;
   noteLabel?: string;
   eventId?: number;
+  /** Khoá công khai của Turnstile. Không có thì không hiện ô chống bot. */
+  siteKey?: string;
 };
 
-export function SubmissionForm({ kind, submitLabel, today, noteLabel, eventId }: Props) {
+export function SubmissionForm({ kind, submitLabel, today, noteLabel, eventId, siteKey }: Props) {
   // Không dùng submitForm.bind(null, kind) ở đây: khi form được gửi lúc chưa có JavaScript,
   // mỗi lần dựng lại tạo một hàm bind mới và máy chủ lặp vô hạn. Loại form đi qua ô ẩn "kind".
   const [state, action, pending] = useActionState(submitForm, { status: "idle" } as FormState);
@@ -136,6 +139,7 @@ export function SubmissionForm({ kind, submitLabel, today, noteLabel, eventId }:
         <span>Tôi đồng ý để CLB sử dụng thông tin này để liên hệ và xử lý đăng ký.</span>
       </label>
       {consentError && <p className="field-error">{consentError}</p>}
+      {siteKey && <Turnstile siteKey={siteKey} attempt={state} />}
       <button type="submit" className="btn btn-green btn-large" disabled={pending}>
         {pending ? "Đang gửi…" : submitLabel}
       </button>

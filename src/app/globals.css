@@ -203,6 +203,7 @@ img.lead-media { width: 100%; }
 .field input:focus, .field textarea:focus { outline: 3px solid rgb(23 149 107 / 0.25); outline-offset: 0; border-color: var(--green); }
 .field [aria-invalid] { border-color: var(--red); }
 .field-error { color: #a31327; font-size: 13.5px; }
+.turnstile { min-height: 65px; margin-block: 18px; }
 .form-error { margin-bottom: 16px; padding: 13px 16px; border-radius: 10px; background: #fbeae9; color: #8f1a28; }
 .consent { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0; color: #3f564e; font-size: 14.5px; cursor: pointer; }
 .consent input { width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--green); flex-shrink: 0; }

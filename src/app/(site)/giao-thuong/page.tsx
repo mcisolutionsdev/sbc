@@ -4,6 +4,7 @@ import { vnDate } from "@/lib/dates";
 import { getUpcomingEvents } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 import { PAGES } from "@/lib/site";
+import { turnstileConfig } from "@/lib/turnstile";
 
 export const generateMetadata = pageMetadata("trade");
 
@@ -33,9 +34,9 @@ export default async function TradePage({ searchParams }: PageProps<"/giao-thuon
       <div className="split">
         <Panel title={isResult ? "Kết quả giao dịch" : "Nhu cầu kết nối"}>
           {isResult ? (
-            <SubmissionForm key="trade" kind="TRADE" today={vnDate(new Date())} noteLabel="Nội dung giao dịch" submitLabel="Gửi thông tin" />
+            <SubmissionForm siteKey={turnstileConfig()?.siteKey} key="trade" kind="TRADE" today={vnDate(new Date())} noteLabel="Nội dung giao dịch" submitLabel="Gửi thông tin" />
           ) : (
-            <SubmissionForm key="need" kind="NEED" noteLabel="Anh chị muốn gặp ai? Cần sản phẩm hoặc dịch vụ gì?" submitLabel="Gửi thông tin" />
+            <SubmissionForm siteKey={turnstileConfig()?.siteKey} key="need" kind="NEED" noteLabel="Anh chị muốn gặp ai? Cần sản phẩm hoặc dịch vụ gì?" submitLabel="Gửi thông tin" />
           )}
         </Panel>
         <Steps

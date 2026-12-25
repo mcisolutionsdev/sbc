@@ -19,7 +19,7 @@ export function startMailWorker() {
   const { send } = createSender(config);
   const loop = async () => {
     try {
-      const { serverError } = await runMailTick(getDb(), { now: () => new Date(), siteUrl: siteUrl(), send });
+      const { serverError } = await runMailTick(getDb(), { now: () => new Date(), siteUrl: siteUrl(), send, ownerEmail: config.owner?.address });
       if (serverError) console.error("Máy chủ mail báo lỗi, sẽ thử lại sau:", serverError);
     } catch (e) {
       console.error("Lượt gửi mail bị lỗi, sẽ thử lại:", e);

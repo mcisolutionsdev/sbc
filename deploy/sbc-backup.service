@@ -1,0 +1,8 @@
+[Unit]
+Description=Sao luu database, anh va video cua web SBC
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash %h/sbc/deploy/backup.sh
+Nice=15
+IOSchedulingClass=idle

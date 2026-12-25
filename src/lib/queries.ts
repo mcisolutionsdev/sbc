@@ -15,18 +15,18 @@ async function ready() {
 
 const eventFields = {
   id: true, slug: true, title: true, type: true, startsAt: true, endsAt: true,
-  place: true, isOnline: true, attendeeCount: true,
+  place: true, isOnline: true, attendeeCount: true, cancelledAt: true, updatedAt: true,
 } as const;
 
 type EventRow = {
   id: number; slug: string; title: string; type: EventType; startsAt: Date; endsAt: Date;
-  place: string; isOnline: boolean; attendeeCount: number | null;
+  place: string; isOnline: boolean; attendeeCount: number | null; cancelledAt: Date | null; updatedAt: Date;
 };
 
 const toEventView = <T extends EventRow>(e: T, now: Date) => ({
   ...e,
   day: vnDate(e.startsAt),
-  isOpen: e.attendeeCount === null && e.startsAt > now,
+  isOpen: e.attendeeCount === null && e.cancelledAt === null && e.startsAt > now,
 });
 export type EventView = ReturnType<typeof toEventView<EventRow>>;
 
@@ -56,7 +56,7 @@ export async function getUpcomingEvents(limit: number, types?: EventType[]) {
   const db = await ready();
   const now = new Date();
   const rows = await db.event.findMany({
-    where: { startsAt: { gt: now }, attendeeCount: null, ...(types && { type: { in: types } }) },
+    where: { startsAt: { gt: now }, attendeeCount: null, cancelledAt: null, ...(types && { type: { in: types } }) },
     orderBy: { startsAt: "asc" },
     take: limit,
     select: eventFields,
@@ -73,6 +73,17 @@ export async function getEventsOfYear(year: number, types?: EventType[]) {
     select: eventFields,
   });
   return rows.map((e) => toEventView(e, now));
+}
+
+/** Cho ứng dụng lịch: từ 3 tháng trước trở đi, gồm cả sự kiện đã huỷ để lịch đã lưu được cập nhật. */
+export async function getCalendarFeed() {
+  const db = await ready();
+  return db.event.findMany({
+    where: { startsAt: { gte: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000) } },
+    orderBy: { startsAt: "asc" },
+    take: 500,
+    select: eventFields,
+  });
 }
 
 export const getEvent = cache(async (slug: string) => {
@@ -115,7 +126,7 @@ export async function getReports(year: number, plans: { month: number; members: 
       select: { kind: true, createdAt: true },
     }),
     db.post.findMany({ where: { publishedAt: { ...range, lte: new Date() } }, select: { publishedAt: true, youtubeUrl: true } }),
-    db.event.findMany({ where: { startsAt: range }, select: { startsAt: true, type: true, attendeeCount: true, guestCount: true } }),
+    db.event.findMany({ where: { startsAt: range, cancelledAt: null }, select: { startsAt: true, type: true, attendeeCount: true, guestCount: true } }),
   ]);
   const dated = (kind: "NEED" | "JOIN") => others.filter((o) => o.kind === kind).map((o) => ({ day: vnDate(o.createdAt) }));
   return buildReports({

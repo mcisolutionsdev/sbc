@@ -65,7 +65,7 @@ export const eventLd = (e: EventView, description: string) => {
     image: absoluteUrl(`/og/su-kien/${e.slug}`),
     startDate: isoVn(e.startsAt),
     endDate: isoVn(e.endsAt),
-    eventStatus: "https://schema.org/EventScheduled",
+    eventStatus: `https://schema.org/${e.cancelledAt ? "EventCancelled" : "EventScheduled"}`,
     eventAttendanceMode: `https://schema.org/${e.isOnline ? "Online" : "Offline"}EventAttendanceMode`,
     location: e.isOnline
       ? { "@type": "VirtualLocation", url }

@@ -36,12 +36,14 @@ export default async function EventPage({ params }: PageProps<"/su-kien/[slug]">
       </div>
       <div className="split">
         <section id="dang-ky" className="panel">
-          <h2>{event.isOpen ? "Đăng ký tham dự" : "Đã đóng đăng ký"}</h2>
+          <h2>{event.isOpen ? "Đăng ký tham dự" : event.cancelledAt ? "Sự kiện đã huỷ" : "Đã đóng đăng ký"}</h2>
           {event.isOpen ? (
             <SubmissionForm kind="SIGNUP" eventId={event.id} submitLabel="Gửi đăng ký" />
           ) : (
             <>
-              <p className="hint">Sự kiện đã diễn ra hoặc đã đóng đăng ký.</p>
+              <p className="hint">
+                {event.cancelledAt ? "Chương trình này không diễn ra như dự kiến. Mời anh chị xem các hoạt động khác." : "Sự kiện đã diễn ra hoặc đã đóng đăng ký."}
+              </p>
               <ArrowLink href={PAGES.calendar.path}>Xem các hoạt động khác</ArrowLink>
             </>
           )}
@@ -62,6 +64,7 @@ export default async function EventPage({ params }: PageProps<"/su-kien/[slug]">
             </div>
           </dl>
           {event.description && <div className="prose"><p>{event.description}</p></div>}
+          {event.isOpen && <a className="btn btn-line" href={`/su-kien/${event.slug}/lich.ics`} download><Icon name="calendar" /> Thêm vào lịch của tôi</a>}
           <p className="note"><ArrowLink href={`${PAGES.calendar.path}?thang=${monthOf(event.day)}`}>Lịch tháng {monthOf(event.day)}</ArrowLink></p>
         </Panel>
       </div>

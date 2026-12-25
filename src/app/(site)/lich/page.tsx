@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { Empty, EventRows, MonthPicker, PageIntro, Panel, Tabs, Tag } from "@/components/ui";
 import { formatDate, monthGrid, monthOf, vnDate, vnTime } from "@/lib/dates";
 import { parseMonth } from "@/lib/params";
@@ -62,7 +63,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/lich">)
 
   return (
     <>
-      <PageIntro title="Lịch sinh hoạt" lead={`Lịch năm ${year} theo giờ Việt Nam (UTC+7).`} />
+      <PageIntro
+        title="Lịch sinh hoạt"
+        lead={`Lịch năm ${year} theo giờ Việt Nam (UTC+7).`}
+        action={<a className="btn btn-line" href="/lich.ics" download><Icon name="calendar" /> Tải lịch về điện thoại</a>}
+      />
       <Tabs
         label="Cách xem lịch"
         items={[

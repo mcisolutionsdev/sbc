@@ -8,7 +8,8 @@ type FieldProps = {
   name: string;
   label: string;
   state: FormState;
-  type?: "text" | "date" | "number";
+  type?: "text" | "email" | "tel" | "date" | "number";
+  optional?: boolean;
   rows?: number;
   maxLength?: number;
   max?: string | number;
@@ -16,20 +17,23 @@ type FieldProps = {
   wide?: boolean;
 };
 
-function Field({ name, label, state, type = "text", rows, maxLength = 200, max, autoComplete, wide }: FieldProps) {
+function Field({ name, label, state, type = "text", rows, maxLength = 200, max, autoComplete, wide, optional }: FieldProps) {
   const id = `f-${name}`;
   const error = state.status === "error" ? state.errors[name] : undefined;
   const common = {
     id,
     name,
-    required: true,
+    required: !optional,
     defaultValue: state.status === "error" ? (state.values[name] ?? "") : "",
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${id}-loi` : undefined,
   };
   return (
     <div className={wide || rows ? "field wide" : "field"}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>
+        {label}
+        {optional && <small> (không bắt buộc)</small>}
+      </label>
       {rows ? (
         <textarea {...common} rows={rows} maxLength={maxLength} />
       ) : (
@@ -37,7 +41,7 @@ function Field({ name, label, state, type = "text", rows, maxLength = 200, max, 
           {...common}
           type={type}
           autoComplete={autoComplete}
-          {...(type === "text" ? { maxLength } : { max })}
+          {...(type === "date" || type === "number" ? { max } : { maxLength })}
           {...(type === "number" ? { min: 1, step: 1, inputMode: "numeric" as const } : {})}
           {...(type === "date" ? { min: "2020-01-01" } : {})}
         />
@@ -93,13 +97,14 @@ export function SubmissionForm({ kind, submitLabel, today, noteLabel, eventId, d
       <div className="fields">
         <Field state={state} name="name" label="Họ và tên" autoComplete="name" />
         <Field state={state} name="company" label="Doanh nghiệp hoặc cá nhân" autoComplete="organization" />
-        <Field state={state} name="contact" label="Số điện thoại hoặc email" wide={kind !== "TRADE"} />
+        <Field state={state} name="email" label="Email" type="email" autoComplete="email" />
+        <Field state={state} name="phone" label="Số điện thoại" type="tel" autoComplete="tel" optional />
         {kind === "TRADE" && (
           <>
             <Field state={state} name="partner" label="Đối tác" />
             <Field state={state} name="dealRef" label="Mã giao dịch hai bên thống nhất" maxLength={100} />
             <Field state={state} name="dealDate" label="Ngày giao dịch" type="date" max={today} />
-            <Field state={state} name="dealValue" label="Giá trị (triệu đồng, số nguyên)" type="number" max={1_000_000} wide />
+            <Field state={state} name="dealValue" label="Giá trị (triệu đồng, số nguyên)" type="number" max={1_000_000} />
           </>
         )}
         {noteLabel && <Field state={state} name="note" label={noteLabel} rows={4} maxLength={600} />}

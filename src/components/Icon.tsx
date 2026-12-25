@@ -11,6 +11,12 @@ const PATHS = {
   clock: "M12 3a9 9 0 1 0 .01 0 M12 7v5l3 2",
   place: "M12 21q-7-7-7-12a7 7 0 0 1 14 0q0 5-7 12z M12 7a2 2 0 1 0 .01 0",
   check: "M4 12l5 6L20 6",
+  mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  inbox: "M3 13l3-9h12l3 9v7H3z M3 13h5q1 3 4 3t4-3h5",
+  home: "M3 11l9-8 9 8 M5 10v11h14V10",
+  plus: "M12 5v14 M5 12h14",
+  logout: "M10 4H4v16h6 M15 8l4 4-4 4 M19 12H9",
+  external: "M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6",
 } as const;
 
 export type IconName = keyof typeof PATHS;

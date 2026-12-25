@@ -22,7 +22,7 @@ export function ArrowLink({ href, children }: { href: string; children: ReactNod
 
 export const Empty = ({ children = "Chưa có thông tin được công bố." }: { children?: ReactNode }) => <p className="hint">{children}</p>;
 
-export const Tag = ({ tone, children }: { tone?: "blue" | "amber"; children: ReactNode }) => (
+export const Tag = ({ tone, children }: { tone?: "green" | "blue" | "amber" | "rose"; children: ReactNode }) => (
   <span className={tone ? `tag tag-${tone}` : "tag"}>{children}</span>
 );
 
@@ -119,7 +119,7 @@ function EventAction({ event }: { event: EventView }) {
       Đăng ký
     </Link>
   ) : (
-    <Tag tone="blue">Đã diễn ra</Tag>
+    <Tag tone={event.cancelledAt ? "amber" : "blue"}>{event.cancelledAt ? "Đã huỷ" : "Đã diễn ra"}</Tag>
   );
 }
 

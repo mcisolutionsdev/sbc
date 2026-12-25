@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseSubmission } from "./schema";
 
 const today = "2027-06-09";
-const base = { name: " Nguyễn An ", company: "An Phát", contact: "+84 912 345 678", consent: "on", note: "Tìm nhà cung cấp bao bì" };
+const base = { name: " Nguyễn An ", company: "An Phát", email: " An@Example.org ", phone: "+84 912 345 678", consent: "on", note: "Tìm nhà cung cấp bao bì" };
 const trade = { ...base, partner: "Bình Minh", dealRef: "dv-01", dealDate: "2027-06-08", dealValue: "125" };
 
 describe("parseSubmission", () => {
@@ -10,14 +10,19 @@ describe("parseSubmission", () => {
     const r = parseSubmission("JOIN", base, today);
     expect(r).toEqual({
       ok: true,
-      data: { kind: "JOIN", name: "Nguyễn An", company: "An Phát", contact: "+84 912 345 678", contactKey: "0912345678", note: "Tìm nhà cung cấp bao bì" },
+      data: { kind: "JOIN", name: "Nguyễn An", company: "An Phát", email: "an@example.org", phone: "0912345678", note: "Tìm nhà cung cấp bao bì" },
     });
   });
 
+  it("số điện thoại không bắt buộc, email thì có", () => {
+    expect(parseSubmission("JOIN", { ...base, phone: "" }, today)).toMatchObject({ ok: true, data: { phone: null } });
+    expect(parseSubmission("JOIN", { ...base, email: "" }, today).ok).toBe(false);
+  });
+
   it("báo lỗi theo từng ô", () => {
-    const r = parseSubmission("NEED", { name: "  ", contact: "abc" }, today);
+    const r = parseSubmission("NEED", { name: "  ", email: "abc", phone: "12" }, today);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["company", "consent", "contact", "name", "note"]);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["company", "consent", "email", "name", "note", "phone"]);
   });
 
   it("giới hạn 600 ký tự cho nội dung", () => {

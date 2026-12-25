@@ -1,23 +1,16 @@
 "use server";
 
-import { createHmac } from "node:crypto";
-import { headers } from "next/headers";
+import { clientIpHash } from "@/lib/client-ip";
 import { vnDate } from "@/lib/dates";
 import { getDb } from "@/lib/db";
-import { KINDS, parseSubmission, type FieldErrors } from "./schema";
+import { CHECK_FIELDS, type FieldErrors } from "@/lib/form";
+import { KINDS, parseSubmission } from "./schema";
 import { createSubmission } from "./service";
 
 export type FormState =
   | { status: "idle" }
   | { status: "done" }
   | { status: "error"; message: string; errors: FieldErrors; values: Record<string, string> };
-
-/** Máy chủ proxy phải tự đặt X-Real-IP, hoặc thêm địa chỉ thật vào cuối X-Forwarded-For. */
-async function clientIpHash() {
-  const h = await headers();
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "unknown";
-  return createHmac("sha256", process.env.IP_HASH_SECRET ?? "dev").update(ip).digest("hex");
-}
 
 export async function submitForm(_prev: FormState, form: FormData): Promise<FormState> {
   const kind = KINDS.find((k) => k === form.get("kind"));
@@ -30,7 +23,7 @@ export async function submitForm(_prev: FormState, form: FormData): Promise<Form
   const values = Object.fromEntries(Object.entries(raw).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
   const now = new Date();
   const parsed = parseSubmission(kind, raw, vnDate(now));
-  if (!parsed.ok) return { status: "error", message: "Vui lòng kiểm tra các ô được đánh dấu.", errors: parsed.errors, values };
+  if (!parsed.ok) return { status: "error", message: CHECK_FIELDS, errors: parsed.errors, values };
 
   try {
     const result = await createSubmission(getDb(), parsed.data, { ipHash: await clientIpHash(), now });

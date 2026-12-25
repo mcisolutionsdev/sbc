@@ -70,7 +70,7 @@ for (let m = 1; m <= 5; m++) {
 }
 
 if ((await db.submission.count({ where: { ipHash: DEMO_HASH } })) === 0) {
-  const person = { name: "Hội viên mẫu", company: "Công ty mẫu", contact: "demo@example.org", ipHash: DEMO_HASH, status: "APPROVED" as const };
+  const person = { name: "Hội viên mẫu", company: "Công ty mẫu", email: "demo@example.org", ipHash: DEMO_HASH, status: "APPROVED" as const };
   for (let m = 1; m <= 6; m++) {
     await db.monthPlan.updateMany({ where: { year: 2027, month: m, members: null }, data: { members: 22 + m } });
     for (let j = 0; j < 3; j++) {

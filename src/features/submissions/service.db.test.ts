@@ -11,7 +11,7 @@ const ctx = { ipHash: "a".repeat(64), now };
 function input(kind: Kind, extra: Record<string, unknown> = {}) {
   const r = parseSubmission(
     kind,
-    { name: "Nguyễn An", company: "An Phát", contact: "0912 345 678", consent: "on", note: "Tìm nhà cung cấp 🏭", ...extra },
+    { name: "Nguyễn An", company: "An Phát", email: "an@example.org", phone: "0912 345 678", consent: "on", note: "Tìm nhà cung cấp 🏭", ...extra },
     "2027-06-09",
   );
   if (!r.ok) throw new Error(JSON.stringify(r.errors));
@@ -33,7 +33,7 @@ describe("createSubmission", () => {
   it("lưu đơn gia nhập ở trạng thái chờ duyệt, giữ nguyên tiếng Việt", async () => {
     expect(await createSubmission(db, input("JOIN"), ctx)).toEqual({ ok: true });
     expect(await db.submission.findFirstOrThrow()).toMatchObject({
-      kind: "JOIN", status: "PENDING", name: "Nguyễn An", contact: "0912 345 678", note: "Tìm nhà cung cấp 🏭", activeSignupKey: null,
+      kind: "JOIN", status: "PENDING", name: "Nguyễn An", email: "an@example.org", phone: "0912345678", note: "Tìm nhà cung cấp 🏭", activeSignupKey: null,
     });
   });
 
@@ -47,14 +47,14 @@ describe("createSubmission", () => {
   it("hai bên cùng khai một giao dịch thì nhận cả hai để đối soát", async () => {
     const t = { partner: "Bình Minh", dealRef: "DV-01", dealDate: "2027-06-01", dealValue: "125" };
     expect((await createSubmission(db, input("TRADE", t), ctx)).ok).toBe(true);
-    expect((await createSubmission(db, input("TRADE", { ...t, contact: "b@example.org" }), ctx)).ok).toBe(true);
+    expect((await createSubmission(db, input("TRADE", { ...t, email: "b@example.org" }), ctx)).ok).toBe(true);
   });
 
-  it("một liên hệ chỉ đăng ký một lần cho mỗi sự kiện, dù viết số khác kiểu", async () => {
+  it("một liên hệ chỉ đăng ký một lần cho mỗi sự kiện, dù viết hoa thường khác nhau", async () => {
     const [a, b] = [await event("a", "2027-06-20"), await event("b", "2027-06-21")];
     expect((await createSubmission(db, input("SIGNUP", { eventId: String(a.id) }), ctx)).ok).toBe(true);
-    const again = await createSubmission(db, input("SIGNUP", { eventId: String(a.id), contact: "+84912345678" }), ctx);
-    expect(again).toMatchObject({ ok: false, field: "contact" });
+    const again = await createSubmission(db, input("SIGNUP", { eventId: String(a.id), email: "AN@example.org" }), ctx);
+    expect(again).toMatchObject({ ok: false, field: "email" });
     expect((await createSubmission(db, input("SIGNUP", { eventId: String(b.id) }), ctx)).ok).toBe(true);
     expect(await db.submission.count()).toBe(2);
   });
@@ -73,10 +73,12 @@ describe("createSubmission", () => {
     expect((await createSubmission(db, input("SIGNUP", { eventId: String(e.id) }), ctx)).ok).toBe(true);
   });
 
-  it("đóng đăng ký khi sự kiện đã bắt đầu, đã điểm danh hoặc không tồn tại", async () => {
+  it("đóng đăng ký khi sự kiện đã bắt đầu, đã điểm danh, đã huỷ hoặc không tồn tại", async () => {
     const started = await event("a", "2027-06-09");
     const counted = await event("b", "2027-06-20", 20);
-    for (const id of [started.id, counted.id, 999999])
+    const cancelled = await event("c", "2027-06-21");
+    await db.event.update({ where: { id: cancelled.id }, data: { cancelledAt: now } });
+    for (const id of [started.id, counted.id, cancelled.id, 999999])
       expect((await createSubmission(db, input("SIGNUP", { eventId: String(id) }), ctx)).ok).toBe(false);
     expect(await db.submission.count()).toBe(0);
   });
@@ -84,7 +86,7 @@ describe("createSubmission", () => {
   it("chặn khi một địa chỉ gửi quá nhiều, địa chỉ khác và lúc sau vẫn gửi được", async () => {
     await db.submission.createMany({
       data: Array.from({ length: RATE_LIMIT.max }, () => ({
-        kind: "NEED" as const, name: "x", company: "x", contact: "x", ipHash: ctx.ipHash, createdAt: now,
+        kind: "NEED" as const, name: "x", company: "x", ipHash: ctx.ipHash, createdAt: now,
       })),
     });
     expect((await createSubmission(db, input("NEED"), ctx)).ok).toBe(false);
@@ -95,7 +97,7 @@ describe("createSubmission", () => {
 });
 
 it("MySQL không cho hai giao dịch đã duyệt trùng mã", async () => {
-  const row = { kind: "TRADE" as const, status: "APPROVED" as const, name: "x", company: "x", contact: "x", ipHash: "x", approvedDealRef: "DV-01" };
+  const row = { kind: "TRADE" as const, status: "APPROVED" as const, name: "x", company: "x", ipHash: "x", approvedDealRef: "DV-01" };
   await db.submission.create({ data: row });
   await expect(db.submission.create({ data: row })).rejects.toMatchObject({ code: "P2002" });
 });

@@ -13,8 +13,22 @@ npm install
 npm run db:deploy      # tạo bảng
 npm run db:seed        # ban lãnh đạo, chủ đề 12 tháng, mục tiêu 2027
 npm run db:seed:demo   # tuỳ chọn: sự kiện và bài viết mẫu, chỉ cho máy phát triển
+npm run admin:create   # tạo tài khoản quản trị, hỏi email và mật khẩu
 npm run dev
 ```
+
+Trang quản trị ở `/admin`. Quên mật khẩu thì chạy lại `npm run admin:create` với đúng email đó;
+các máy đang đăng nhập sẽ bị đăng xuất.
+
+## Gửi email
+
+- Điền `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` trong `.env` rồi khởi động lại web. Vào
+  `/admin/thong-bao/moi`, bấm "Gửi thử tới..." để kiểm tra.
+- Email được ghi vào bảng `Email` trước, rồi tiến trình web gửi dần: cứ 20 giây một lượt, mỗi lượt
+  tối đa 20 email. Vì vậy web phải chạy liên tục (`npm start` trên máy chủ), không dùng dịch vụ
+  chỉ bật khi có người truy cập.
+- Máy chủ mail lỗi thì tự thử lại sau 5 phút. Địa chỉ không tồn tại thì ghi lỗi, không thử lại;
+  xem ở trang chi tiết của từng thông báo.
 
 ## Đưa lên máy chủ
 
@@ -38,5 +52,7 @@ npm run test:db   # cần TEST_DATABASE_URL, tên database phải kết thúc b�
 - Giờ lưu theo UTC, hiển thị theo giờ Việt Nam.
 - `Event.attendeeCount` có giá trị nghĩa là đã điểm danh và đóng đăng ký.
 - `Post.publishedAt` để trống là bản nháp.
-- Khi duyệt giao dịch, điền `Submission.approvedDealRef` bằng `dealRef` để MySQL chặn trùng mã.
-- Khi từ chối đăng ký sự kiện, đặt `Submission.activeSignupKey` thành `null` để người đó đăng ký lại được.
+- Hồ sơ được duyệt trong `src/features/submissions/review.ts`. Duyệt giao dịch thì `approvedDealRef`
+  nhận giá trị của `dealRef` để MySQL chặn trùng mã; từ chối đăng ký thì `activeSignupKey` về `null`
+  để người đó đăng ký lại được.
+- Huỷ sự kiện (`Event.cancelledAt`) khác xoá: trang vẫn còn và ghi "Đã huỷ".

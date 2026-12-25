@@ -1,12 +1,14 @@
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s.]+$/;
+/** Chỉ nhận đúng một địa chỉ. Từ chối ký tự có thể tách thành nhiều người nhận. */
+const EMAIL = /^[a-z0-9._%+'-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 
-/**
- * Đưa số điện thoại hoặc email về một dạng duy nhất để so trùng.
- * Trả về null nếu không phải thông tin liên hệ hợp lệ.
- */
-export function contactKey(raw: string): string | null {
+export function normalizeEmail(raw: string): string | null {
+  const value = raw.trim().toLowerCase();
+  return value.length <= 191 && EMAIL.test(value) ? value : null;
+}
+
+/** Đưa số điện thoại về một dạng duy nhất, null nếu không hợp lệ. */
+export function normalizePhone(raw: string): string | null {
   const value = raw.trim();
-  if (value.includes("@")) return EMAIL.test(value) ? value.toLowerCase() : null;
   if (!/^\+?[\d\s.()-]+$/.test(value)) return null;
 
   let digits = value.replace(/\D/g, "");

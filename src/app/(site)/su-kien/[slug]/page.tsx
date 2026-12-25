@@ -63,7 +63,7 @@ export default async function EventPage({ params }: PageProps<"/su-kien/[slug]">
               <div><dt>Địa điểm</dt><dd>{event.place}</dd></div>
             </div>
           </dl>
-          {event.description && <div className="prose"><p>{event.description}</p></div>}
+          {event.description && <div className="prose"><p className="plain">{event.description}</p></div>}
           {event.isOpen && <a className="btn btn-line" href={`/su-kien/${event.slug}/lich.ics`} download><Icon name="calendar" /> Thêm vào lịch của tôi</a>}
           <p className="note"><ArrowLink href={`${PAGES.calendar.path}?thang=${monthOf(event.day)}`}>Lịch tháng {monthOf(event.day)}</ArrowLink></p>
         </Panel>

@@ -24,7 +24,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/truyen-tho
         label="Loại nội dung"
         items={[
           { href: path, text: "Tất cả", active: !videoOnly },
-          { href: `${path}?loai=video`, text: "Video YouTube", active: videoOnly },
+          { href: `${path}?loai=video`, text: "Video", active: videoOnly },
         ]}
       />
       <PostCards posts={posts} />

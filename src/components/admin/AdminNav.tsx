@@ -9,6 +9,7 @@ const ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/dang-ky", label: "Hồ sơ gửi về", icon: "inbox" },
   { href: "/admin/su-kien", label: "Sự kiện", icon: "calendar" },
   { href: "/admin/thong-bao", label: "Thông báo", icon: "mail" },
+  { href: "/admin/bai-viet", label: "Bài viết", icon: "edit" },
   { href: "/admin/hoi-vien", label: "Hội viên", icon: "people" },
   { href: "/admin/so-lieu", label: "Kế hoạch năm", icon: "chart" },
 ];

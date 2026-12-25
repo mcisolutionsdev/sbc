@@ -93,11 +93,14 @@ export const getEvent = cache(async (slug: string) => {
 });
 
 const published = () => ({ publishedAt: { not: null, lte: new Date() } });
-const postFields = { id: true, slug: true, title: true, excerpt: true, youtubeUrl: true, publishedAt: true } as const;
+const coverFields = { select: { fileName: true, width: true, height: true } } as const;
+const postFields = { id: true, slug: true, title: true, excerpt: true, hasVideo: true, publishedAt: true, cover: coverFields } as const;
+/** Bài hẹn giờ được sửa trước lúc đăng, nên ngày sửa không được sớm hơn ngày đăng. */
+const modifiedAt = (p: { publishedAt: Date | null; editedAt: Date }) => (p.publishedAt && p.publishedAt > p.editedAt ? p.publishedAt : p.editedAt);
 
 export async function getPosts({ page = 1, perPage, videoOnly = false }: { page?: number; perPage: number; videoOnly?: boolean }) {
   const db = await ready();
-  const where = { ...published(), ...(videoOnly && { youtubeUrl: { not: null } }) };
+  const where = { ...published(), ...(videoOnly && { hasVideo: true }) };
   const [rows, total] = await Promise.all([
     db.post.findMany({ where, orderBy: [{ publishedAt: "desc" }, { id: "desc" }], skip: (page - 1) * perPage, take: perPage, select: postFields }),
     db.post.count({ where }),
@@ -108,8 +111,8 @@ export type PostView = Awaited<ReturnType<typeof getPosts>>["posts"][number];
 
 export const getPost = cache(async (slug: string) => {
   const db = await ready();
-  const post = await db.post.findFirst({ where: { slug, ...published() } });
-  return post && { ...post, publishedAt: post.publishedAt!, day: vnDate(post.publishedAt!) };
+  const post = await db.post.findFirst({ where: { slug, ...published() }, omit: { draft: true }, include: { cover: coverFields } });
+  return post && { ...post, publishedAt: post.publishedAt!, modifiedAt: modifiedAt(post), day: vnDate(post.publishedAt!) };
 });
 
 /** Chỉ lấy ngày và giá trị. Không đọc tên, liên hệ hay ghi chú của người gửi. */
@@ -125,7 +128,7 @@ export async function getReports(year: number, plans: { month: number; members: 
       where: { kind: { in: ["NEED", "JOIN"] }, status: "APPROVED", createdAt: range },
       select: { kind: true, createdAt: true },
     }),
-    db.post.findMany({ where: { publishedAt: { ...range, lte: new Date() } }, select: { publishedAt: true, youtubeUrl: true } }),
+    db.post.findMany({ where: { publishedAt: { ...range, lte: new Date() } }, select: { publishedAt: true, hasVideo: true } }),
     db.event.findMany({ where: { startsAt: range, cancelledAt: null }, select: { startsAt: true, type: true, attendeeCount: true, guestCount: true } }),
   ]);
   const dated = (kind: "NEED" | "JOIN") => others.filter((o) => o.kind === kind).map((o) => ({ day: vnDate(o.createdAt) }));
@@ -134,7 +137,7 @@ export async function getReports(year: number, plans: { month: number; members: 
     trades: trades.map((t) => ({ day: t.dealDate!.toISOString().slice(0, 10), value: t.dealValue ?? 0 })),
     needs: dated("NEED"),
     joins: dated("JOIN"),
-    posts: posts.map((p) => ({ day: vnDate(p.publishedAt!), hasVideo: p.youtubeUrl !== null })),
+    posts: posts.map((p) => ({ day: vnDate(p.publishedAt!), hasVideo: p.hasVideo })),
     events: events.map((e) => ({ ...e, day: vnDate(e.startsAt) })),
   });
 }
@@ -143,7 +146,7 @@ export async function getSitemapEntries() {
   const db = await ready();
   const [events, posts] = await Promise.all([
     db.event.findMany({ select: { slug: true, updatedAt: true }, orderBy: { startsAt: "desc" }, take: 20_000 }),
-    db.post.findMany({ where: published(), select: { slug: true, updatedAt: true }, orderBy: { publishedAt: "desc" }, take: 20_000 }),
+    db.post.findMany({ where: published(), select: { slug: true, publishedAt: true, editedAt: true }, orderBy: { publishedAt: "desc" }, take: 20_000 }),
   ]);
-  return { events, posts };
+  return { events, posts: posts.map((p) => ({ slug: p.slug, updatedAt: modifiedAt(p) })) };
 }

@@ -1,4 +1,4 @@
-const HOSTS = new Set(["www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be"]);
+const HOSTS = new Set(["www.youtube-nocookie.com", "www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be"]);
 
 /** Lấy mã video từ liên kết YouTube, null nếu không phải liên kết hợp lệ. */
 export function youtubeId(url: string): string | null {
@@ -16,3 +16,5 @@ export function youtubeId(url: string): string | null {
           : null;
   return id && /^[\w-]{11}$/.test(id) ? id : null;
 }
+
+export const youtubeEmbed = (id: string) => `https://www.youtube-nocookie.com/embed/${id}`;

@@ -61,7 +61,7 @@ for (let m = 1; m <= 5; m++) {
       update: {},
       create: {
         slug, title, excerpt,
-        content: `${excerpt}\n\nĐây là bài viết mẫu dùng để xem thử giao diện. Nội dung thật sẽ được Ban Điều hành cập nhật.`,
+        content: `<p>${excerpt}</p><p>Đây là bài viết mẫu dùng để xem thử giao diện. Nội dung thật sẽ được Ban Điều hành cập nhật.</p>`,
         youtubeUrl: null,
         publishedAt: fromVn(day, "08:00"),
       },

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EVENT_TYPE_LABEL } from "@/lib/event-types";
+import { imageSrcSet, mediaUrl } from "@/lib/media";
 import { formatDate, monthOf, vnTime, weekday } from "@/lib/dates";
 import type { EventView, PostView } from "@/lib/queries";
 import { breadcrumbLd } from "@/lib/seo";
@@ -173,13 +174,21 @@ export function PostCards({ posts }: { posts: PostView[] }) {
     <div className="grid">
       {posts.map((p, i) => (
         <article key={p.id} className="card">
-          <Cover index={i} label={p.youtubeUrl ? "Video" : "SBC Đại Việt"} />
+          {p.cover ? (
+            <div className="cover cover-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã có sẵn các cỡ từ lúc tải lên */}
+              <img src={mediaUrl(p.cover.fileName)} srcSet={imageSrcSet(p.cover.fileName, p.cover.width)} sizes="(max-width: 690px) 92vw, 390px" alt="" loading="lazy" decoding="async" />
+              {p.hasVideo && <span className="cover-label">Video</span>}
+            </div>
+          ) : (
+            <Cover index={i} label={p.hasVideo ? "Video" : "SBC Đại Việt"} />
+          )}
           <time className="mini" dateTime={p.day}>{formatDate(p.day)}</time>
           <h3>
             <Link href={`/truyen-thong/${p.slug}`}>{p.title}</Link>
           </h3>
           <p className="grow">{p.excerpt}</p>
-          <span className="arrow-link" aria-hidden="true">{p.youtubeUrl ? "Xem video" : "Đọc bài"} →</span>
+          <span className="arrow-link" aria-hidden="true">{p.hasVideo ? "Xem video" : "Đọc bài"} →</span>
         </article>
       ))}
     </div>

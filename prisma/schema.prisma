@@ -71,23 +71,23 @@ enum EventType {
 }
 
 model Event {
-  id            Int          @id @default(autoincrement())
-  slug          String       @unique @db.VarChar(191)
-  title         String       @db.VarChar(200)
+  id            Int            @id @default(autoincrement())
+  slug          String         @unique @db.VarChar(191)
+  title         String         @db.VarChar(200)
   type          EventType
   startsAt      DateTime
   endsAt        DateTime
-  place         String       @db.VarChar(200)
-  isOnline      Boolean      @default(false)
-  description   String?      @db.Text
+  place         String         @db.VarChar(200)
+  isOnline      Boolean        @default(false)
+  description   String?        @db.Text
   /// Link vào phòng họp. Chỉ gửi trong email cho người đã đăng ký, không hiện trên web.
-  joinUrl       String?      @db.VarChar(500)
+  joinUrl       String?        @db.VarChar(500)
   cancelledAt   DateTime?
   /// Có giá trị nghĩa là đã điểm danh, buổi đã chốt.
   attendeeCount Int?
   guestCount    Int?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   submissions   Submission[]
   notifications Notification[]
 
@@ -95,18 +95,53 @@ model Event {
 }
 
 model Post {
-  id          Int       @id @default(autoincrement())
-  slug        String    @unique @db.VarChar(191)
-  title       String    @db.VarChar(200)
-  excerpt     String    @db.VarChar(300)
-  content     String    @db.LongText
-  youtubeUrl  String?   @db.VarChar(300)
-  /// Để trống là bản nháp, không hiện trên web.
-  publishedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id             Int       @id @default(autoincrement())
+  slug           String    @unique @db.VarChar(191)
+  title          String    @db.VarChar(200)
+  excerpt        String    @db.VarChar(300)
+  /// HTML đã làm sạch bằng cleanContent. Không ghi thẳng nội dung khác vào đây.
+  content        String    @db.LongText
+  /// Video đặt ở đầu bài.
+  youtubeUrl     String?   @db.VarChar(300)
+  /// Có video ở đầu bài hoặc trong nội dung. Tính lại mỗi lần lưu.
+  hasVideo       Boolean   @default(false)
+  coverId        Int?
+  cover          Media?    @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  /// Để trống thì dùng tiêu đề và tóm tắt.
+  seoTitle       String?   @db.VarChar(200)
+  seoDescription String?   @db.VarChar(300)
+  /// Để trống là bản nháp, ở tương lai là đã hẹn giờ. Cả hai không hiện trên web.
+  publishedAt    DateTime?
+  /// Lần gần nhất nội dung trên web thay đổi. Tự lưu bản sửa không tính.
+  editedAt       DateTime  @default(now())
+  /// Bản đang sửa của bài đã đăng, chưa đưa lên web.
+  draft          Json?
+  /// Tăng mỗi lần lưu, để hai người cùng sửa không ghi đè lên nhau.
+  version        Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   @@index([publishedAt])
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+/// Ảnh và video tải lên. Tệp nằm trong UPLOAD_DIR.
+model Media {
+  id           Int       @id @default(autoincrement())
+  kind         MediaKind
+  fileName     String    @unique @db.VarChar(120)
+  originalName String    @db.VarChar(200)
+  size         Int
+  width        Int?
+  height       Int?
+  createdAt    DateTime  @default(now())
+  posts        Post[]
+
+  @@index([kind, id])
 }
 
 enum SubmissionKind {

@@ -32,12 +32,24 @@ các máy đang đăng nhập sẽ bị đăng xuất.
 - Máy chủ mail lỗi thì tự thử lại sau 5 phút. Địa chỉ không tồn tại thì ghi lỗi, không thử lại;
   xem ở trang chi tiết của từng thông báo.
 
+## Bài viết, ảnh và video
+
+- Viết bài ở `/admin/bai-viet`. Bài đang trên web khi sửa sẽ tự lưu vào `Post.draft`; bấm "Cập nhật
+  lên web" thì người xem mới thấy.
+- `Post.content` là HTML và trang web hiện thẳng, nên mọi nơi ghi vào cột này phải qua `cleanContent`
+  (`src/features/posts/content.ts`).
+- Ảnh và video nằm trong `UPLOAD_DIR`, phục vụ ở `/tep/<tên tệp>`. Mỗi ảnh được thu nhỏ, đổi sang
+  WebP, bỏ vị trí chụp và có thêm bản cho điện thoại, bản cho Facebook và Zalo. Giới hạn: ảnh 25 MB,
+  video 300 MB.
+
 ## Đưa lên máy chủ
 
 - Đặt `NODE_ENV=production` và `SITE_URL` là tên miền thật. Không chạy `db:seed:demo`.
 - `npm ci && npm run db:deploy && npm run db:seed && npm run build && npm start`
 - Proxy phía trước (ví dụ nginx) phải tự đặt `X-Real-IP` bằng địa chỉ của khách. Thiếu nó, giới hạn
   20 lượt gửi form trong 10 phút có thể tính chung cho mọi người.
+- `UPLOAD_DIR` đặt ngoài thư mục mã nguồn, ví dụ `/var/lib/sbc/uploads`, và sao lưu cùng database.
+- nginx cần `client_max_body_size 300m;` và `proxy_request_buffering off;`, nếu không sẽ chặn video lớn.
 - Thiếu biến môi trường thì máy chủ dừng ngay lúc khởi động và báo tên biến.
 
 ## Kiểm tra
@@ -53,7 +65,7 @@ npm run test:db   # cần TEST_DATABASE_URL, tên database phải kết thúc b�
 
 - Giờ lưu theo UTC, hiển thị theo giờ Việt Nam.
 - `Event.attendeeCount` có giá trị nghĩa là đã điểm danh và đóng đăng ký.
-- `Post.publishedAt` để trống là bản nháp.
+- `Post.publishedAt` để trống là bản nháp, ở tương lai là đã hẹn giờ đăng.
 - Hồ sơ được duyệt trong `src/features/submissions/review.ts`. Duyệt giao dịch thì `approvedDealRef`
   nhận giá trị của `dealRef` để MySQL chặn trùng mã; từ chối đăng ký thì `activeSignupKey` về `null`
   để người đó đăng ký lại được.

@@ -14,6 +14,7 @@ const PATHS = {
   mail: "M3 5h18v14H3z M3 6l9 7 9-7",
   inbox: "M3 13l3-9h12l3 9v7H3z M3 13h5q1 3 4 3t4-3h5",
   home: "M3 11l9-8 9 8 M5 10v11h14V10",
+  edit: "M4 20h4L19 9l-4-4L4 16z M13 7l4 4",
   plus: "M12 5v14 M5 12h14",
   logout: "M10 4H4v16h6 M15 8l4 4-4 4 M19 12H9",
   external: "M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6",

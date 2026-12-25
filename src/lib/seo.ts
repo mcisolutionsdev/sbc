@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { isoVn } from "./dates";
+import { mediaUrl, shareName } from "./media";
 import type { EventView } from "./queries";
 import { absoluteUrl, PAGES, SITE_NAME, type PageKey } from "./site";
 
-type Input = { title: string; description: string; path: string; image: string; article?: { publishedAt: Date; updatedAt: Date } };
+type Input = { title: string; description: string; path: string; image: string; article?: { publishedAt: Date; modifiedAt: Date } };
 
 export function buildMetadata({ title, description, path, image, article }: Input): Metadata {
   const url = absoluteUrl(path);
@@ -17,7 +18,7 @@ export function buildMetadata({ title, description, path, image, article }: Inpu
       siteName: SITE_NAME,
       locale: "vi_VN",
       ...(article
-        ? { type: "article", publishedTime: isoVn(article.publishedAt), modifiedTime: isoVn(article.updatedAt) }
+        ? { type: "article", publishedTime: isoVn(article.publishedAt), modifiedTime: isoVn(article.modifiedAt) }
         : { type: "website" }),
     },
     twitter: { card: "summary_large_image", title, description, images },
@@ -74,14 +75,19 @@ export const eventLd = (e: EventView, description: string) => {
   };
 };
 
-export const articleLd = (p: { slug: string; title: string; excerpt: string; publishedAt: Date; updatedAt: Date }) => ({
+type PostImage = { slug: string; cover: { fileName: string } | null };
+
+/** Có ảnh bìa thì dùng bản 1200×630 đã cắt sẵn, không thì vẽ ảnh từ tiêu đề. */
+export const postImage = (p: PostImage) => (p.cover ? mediaUrl(shareName(p.cover.fileName)) : `/og/truyen-thong/${p.slug}`);
+
+export const articleLd = (p: PostImage & { title: string; excerpt: string; publishedAt: Date; modifiedAt: Date }) => ({
   "@context": "https://schema.org",
   "@type": "Article",
   headline: p.title,
   description: p.excerpt,
-  image: absoluteUrl(`/og/truyen-thong/${p.slug}`),
+  image: absoluteUrl(postImage(p)),
   datePublished: isoVn(p.publishedAt),
-  dateModified: isoVn(p.updatedAt),
+  dateModified: isoVn(p.modifiedAt),
   mainEntityOfPage: absoluteUrl(`/truyen-thong/${p.slug}`),
   inLanguage: "vi",
   author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },

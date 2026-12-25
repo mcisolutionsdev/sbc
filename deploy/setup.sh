@@ -26,17 +26,23 @@ if [ -e .env.moi ]; then
   rm .env.moi
 fi
 
+# --no-defaults: cấu hình chung của máy chủ có thể bắt đọc tệp khoá mà tài khoản này không được phép đọc.
+sql_as_root() {
+  mysql --no-defaults -uroot -p <<< "$1" && return
+  echo "Chưa vào được bằng mật khẩu root. Thử qua sudo, gõ mật khẩu máy chủ nếu được hỏi."
+  sudo mysql --no-defaults -uroot <<< "$1"
+}
+
 echo "== 1/5 Database"
 if ! has DATABASE_URL; then
   password=$(openssl rand -hex 24)
   # Không dùng IF NOT EXISTS: trùng tên với database của web khác thì phải dừng, không được ghi vào.
   echo "Gõ mật khẩu root của MySQL ở dòng dưới."
-  mysql -uroot -p <<SQL
+  sql_as_root "
 CREATE DATABASE sbc CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'sbc'@'localhost' IDENTIFIED BY '$password';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES ON sbc.* TO 'sbc'@'localhost';
-SQL
-  save DATABASE_URL "mysql://sbc:$password@127.0.0.1:3306/sbc"
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES ON sbc.* TO 'sbc'@'localhost';"
+  save DATABASE_URL "mysql://sbc:$password@127.0.0.1:3306/sbc?sslaccept=accept_invalid_certs"
 fi
 
 echo "== 2/5 Khoá bí mật"

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
+import { clubContact } from "@/lib/club-contact";
 import { getClub } from "@/lib/queries";
 import { organizationLd } from "@/lib/seo";
 import { PAGES, type PageKey } from "@/lib/site";
@@ -12,7 +13,9 @@ const FOOTER: { title: string; keys: PageKey[] }[] = [
 ];
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const { year } = await getClub();
+  const { year, leaders } = await getClub();
+  const contact = clubContact();
+  const role = leaders.find((l) => l.name === contact?.name)?.role;
   return (
     <>
       <a href="#noi-dung" className="skip">Tới nội dung chính</a>
@@ -47,6 +50,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               </ul>
             </nav>
           ))}
+          {contact && (
+            <address aria-label="Liên hệ">
+              <h2>Liên hệ</h2>
+              <ul>
+                <li><b>{contact.name}</b>{role && <small>{role} câu lạc bộ</small>}</li>
+                {contact.phone && <li><a href={contact.phone.href}>{contact.phone.label}</a></li>}
+                {contact.email && <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
+              </ul>
+            </address>
+          )}
           <p className="copyright">© SBC Đại Việt</p>
         </div>
       </footer>

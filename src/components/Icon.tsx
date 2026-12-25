@@ -12,6 +12,7 @@ const PATHS = {
   place: "M12 21q-7-7-7-12a7 7 0 0 1 14 0q0 5-7 12z M12 7a2 2 0 1 0 .01 0",
   check: "M4 12l5 6L20 6",
   mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  phone: "M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 2-2 2C10 21 3 14 3 5q0-2 2-2z",
   inbox: "M3 13l3-9h12l3 9v7H3z M3 13h5q1 3 4 3t4-3h5",
   home: "M3 11l9-8 9 8 M5 10v11h14V10",
   edit: "M4 20h4L19 9l-4-4L4 16z M13 7l4 4",

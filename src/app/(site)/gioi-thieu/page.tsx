@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { ArrowLink, Empty, Hero, Panel } from "@/components/ui";
+import { clubContact } from "@/lib/club-contact";
 import { getClub } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 import { PAGES } from "@/lib/site";
@@ -15,6 +16,8 @@ const PILLARS = [
 
 export default async function AboutPage() {
   const { year, leaders, targetSummary, isDraft } = await getClub();
+  const contact = clubContact();
+  const role = leaders.find((l) => l.name === contact?.name)?.role;
   return (
     <>
       <Hero
@@ -52,6 +55,28 @@ export default async function AboutPage() {
           <ArrowLink href={`${PAGES.report.path}?xem=muc-tieu`}>Xem các mục tiêu</ArrowLink>
         </Panel>
       </div>
+      {contact && (
+        <Panel title="Liên hệ câu lạc bộ">
+          <ul className="contact">
+            <li className="item">
+              <span className="avatar"><Icon name="people" /></span>
+              <div><b>{contact.name}</b>{role && <small>{role} câu lạc bộ</small>}</div>
+            </li>
+            {contact.phone && (
+              <li className="item">
+                <span className="avatar"><Icon name="phone" /></span>
+                <div><small>Điện thoại</small><a className="item-title" href={contact.phone.href}>{contact.phone.label}</a></div>
+              </li>
+            )}
+            {contact.email && (
+              <li className="item">
+                <span className="avatar"><Icon name="mail" /></span>
+                <div><small>Email</small><a className="item-title" href={`mailto:${contact.email}`}>{contact.email}</a></div>
+              </li>
+            )}
+          </ul>
+        </Panel>
+      )}
     </>
   );
 }

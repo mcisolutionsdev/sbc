@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { clubContact } from "./club-contact";
 import { isoVn } from "./dates";
 import { mediaUrl, shareName } from "./media";
 import type { EventView } from "./queries";
@@ -32,6 +33,23 @@ export const pageMetadata = (key: PageKey) => () => {
 
 const organizationId = () => `${absoluteUrl("/")}/#organization`;
 
+const contactPoint = () => {
+  const contact = clubContact();
+  if (!contact) return {};
+  const { name, phone, email } = contact;
+  return {
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      name,
+      ...(phone && { telephone: phone.href.replace("tel:", "") }),
+      ...(email && { email }),
+      areaServed: "VN",
+      availableLanguage: "vi",
+    },
+  };
+};
+
 export const organizationLd = () => ({
   "@context": "https://schema.org",
   "@graph": [
@@ -44,6 +62,7 @@ export const organizationLd = () => ({
       logo: absoluteUrl("/logo.png"),
       description: PAGES.home.description,
       parentOrganization: { "@type": "Organization", name: "SBC Việt Nam" },
+      ...contactPoint(),
     },
     { "@type": "WebSite", url: absoluteUrl("/"), name: SITE_NAME, inLanguage: "vi", publisher: { "@id": organizationId() } },
   ],

@@ -132,6 +132,9 @@ main { padding: 30px 0 64px; min-height: 60vh; }
 .item b, .item-title { display: block; color: var(--ink); font-weight: 700; line-height: 1.45; }
 .item-title:hover { color: var(--green); }
 .item small { display: block; }
+.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 24px; }
+.contact .item { border: 0; padding-block: 10px; }
+.contact .item-title { overflow-wrap: anywhere; }
 .item.target { margin-inline: -12px; padding-inline: 12px; border-radius: 10px; }
 .hint { margin: 16px 0; padding: 15px 18px; border-radius: 11px; background: #e6f3eb; color: #245b45; }
 .panel > .hint:last-child { margin-bottom: 0; }
@@ -248,11 +251,14 @@ summary { padding: 15px 0; font-weight: 700; cursor: pointer; }
 
 /* Chân trang */
 .footer { border-top: 1px solid var(--line); background: #fff; }
-.footer .wrap { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; padding: 40px 0 28px; }
+.footer .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 32px; padding: 40px 0 28px; }
 .footer p { max-width: 44ch; margin-top: 12px; font-size: 14px; }
 .footer h2 { margin-bottom: 10px; font-size: 14px; letter-spacing: 0; }
 .footer li a { display: inline-block; padding: 5px 0; color: #304f43; font-size: 14px; font-weight: 500; }
 .footer li a:hover { color: var(--green); text-decoration: underline; }
+.footer address { font-size: 14px; font-style: normal; }
+.footer address b, .footer address small { display: block; }
+.footer address a { overflow-wrap: anywhere; }
 .footer .copyright { grid-column: 1 / -1; max-width: none; margin: 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; }
 
 @media (max-width: 1180px) {

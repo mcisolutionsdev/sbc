@@ -52,13 +52,21 @@ và máy chủ kiểm lại trước khi lưu. Tên miền của web phải có 
 
 ## Đưa lên máy chủ
 
-- Đặt `NODE_ENV=production` và `SITE_URL` là tên miền thật. Không chạy `db:seed:demo`.
-- `npm ci && npm run db:deploy && npm run db:seed && npm run build && npm start`
-- Proxy phía trước (ví dụ nginx) phải tự đặt `X-Real-IP` bằng địa chỉ của khách. Thiếu nó, giới hạn
-  20 lượt gửi form trong 10 phút có thể tính chung cho mọi người.
-- `UPLOAD_DIR` đặt ngoài thư mục mã nguồn, ví dụ `/var/lib/sbc/uploads`, và sao lưu cùng database.
-- nginx cần `client_max_body_size 300m;` và `proxy_request_buffering off;`, nếu không sẽ chặn video lớn.
-- Thiếu biến môi trường thì máy chủ dừng ngay lúc khởi động và báo tên biến.
+Máy chủ Ubuntu cần có sẵn Node.js 24, MySQL 8, nginx, certbot và PM2. Tên miền phải trỏ về máy chủ.
+
+```bash
+git clone https://github.com/mcisolutionsdev/sbc.git ~/sbc && cd ~/sbc
+bash deploy/update.sh                      # tải thư viện và build
+bash deploy/setup.sh ten-mien-cua-web 3200 # hỏi mật khẩu, tạo database, chạy web, bật HTTPS
+```
+
+- Các lần sau chỉ cần `bash deploy/update.sh`.
+- `deploy/setup.sh` tạo database `sbc` và một tài khoản MySQL chỉ có quyền trên database đó. Web không dùng root.
+- Ảnh và video nằm ở `~/sbc-data/uploads`. Sao lưu thư mục này cùng database.
+- Không chạy `db:seed:demo` trên máy chủ thật.
+- Dùng proxy khác nginx thì phải tự đặt `X-Real-IP` bằng địa chỉ của khách, nếu không giới hạn 20 lượt gửi
+  form trong 10 phút có thể tính chung cho mọi người.
+- Thiếu biến môi trường thì web dừng ngay lúc khởi động và báo tên biến.
 
 ## Kiểm tra
 

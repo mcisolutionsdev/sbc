@@ -11,6 +11,8 @@ next-env.d.ts
 
 # env (chứa mật khẩu SMTP, DATABASE_URL...)
 .env
+.env.*
+!.env.example
 .env*.local
 .env.production
 

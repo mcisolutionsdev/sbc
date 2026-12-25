@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+/// Một năm hoạt động của CLB. Trang web chọn năm hiện tại, nếu chưa có thì lấy năm gần nhất.
+model ClubYear {
+  year          Int         @id
+  /// Mục tiêu năm còn là dự thảo thì trang web ghi rõ "Dự thảo".
+  isDraft       Boolean     @default(true)
+  targetSummary String      @db.VarChar(300)
+  /// Mục tiêu giao thương cả năm, triệu đồng.
+  tradeTarget   Int
+  leaders       Leader[]
+  plans         MonthPlan[]
+  targets       Target[]
+}
+
+model Leader {
+  id       Int      @id @default(autoincrement())
+  year     Int
+  name     String   @db.VarChar(120)
+  role     String   @db.VarChar(120)
+  position Int
+  clubYear ClubYear @relation(fields: [year], references: [year], onDelete: Cascade)
+
+  @@unique([year, position])
+}
+
+model MonthPlan {
+  year     Int
+  month    Int
+  topic    String   @db.VarChar(120)
+  text     String   @db.VarChar(300)
+  /// Số hội viên cuối tháng, để trống khi chưa cập nhật.
+  members  Int?
+  clubYear ClubYear @relation(fields: [year], references: [year], onDelete: Cascade)
+
+  @@id([year, month])
+}
+
+model Target {
+  id        Int      @id @default(autoincrement())
+  year      Int
+  position  Int
+  label     String   @db.VarChar(120)
+  unit      String   @db.VarChar(60)
+  /// Tỷ lệ lưu dạng 0.7, hiển thị 70%.
+  isPercent Boolean  @default(false)
+  q1        Float
+  q2        Float
+  q3        Float
+  q4        Float
+  total     Float
+  clubYear  ClubYear @relation(fields: [year], references: [year], onDelete: Cascade)
+
+  @@unique([year, position])
+}
+
+enum EventType {
+  MEETING
+  TRAINING
+  WORKSHOP
+  MAJOR
+  VISIT
+  TRADE
+}
+
+model Event {
+  id            Int          @id @default(autoincrement())
+  slug          String       @unique @db.VarChar(191)
+  title         String       @db.VarChar(200)
+  type          EventType
+  startsAt      DateTime
+  endsAt        DateTime
+  place         String       @db.VarChar(200)
+  isOnline      Boolean      @default(false)
+  description   String?      @db.Text
+  /// Có giá trị nghĩa là đã điểm danh, buổi đã chốt.
+  attendeeCount Int?
+  guestCount    Int?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  submissions   Submission[]
+
+  @@index([startsAt])
+}
+
+model Post {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique @db.VarChar(191)
+  title       String    @db.VarChar(200)
+  excerpt     String    @db.VarChar(300)
+  content     String    @db.LongText
+  youtubeUrl  String?   @db.VarChar(300)
+  /// Để trống là bản nháp, không hiện trên web.
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([publishedAt])
+}
+
+enum SubmissionKind {
+  JOIN
+  NEED
+  TRADE
+  SIGNUP
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Submission {
+  id        Int              @id @default(autoincrement())
+  kind      SubmissionKind
+  status    SubmissionStatus @default(PENDING)
+  name      String           @db.VarChar(200)
+  company   String           @db.VarChar(200)
+  contact   String           @db.VarChar(200)
+  note      String?          @db.VarChar(600)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  /// Mã băm của địa chỉ IP, chỉ dùng để giới hạn số lần gửi.
+  ipHash String @db.Char(64)
+
+  eventId Int?
+  event   Event? @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  /// "<eventId>:<liên hệ chuẩn hoá>". Đặt lại thành null khi từ chối để người đó đăng ký lại được.
+  activeSignupKey String? @unique @db.VarChar(230)
+
+  partner   String?   @db.VarChar(200)
+  dealRef   String?   @db.VarChar(100)
+  dealDate  DateTime? @db.Date
+  /// Triệu đồng.
+  dealValue Int?
+  proof     String?   @db.VarChar(600)
+
+  /// Chỉ điền khi duyệt, bằng dealRef. MySQL chặn hai giao dịch đã duyệt trùng mã.
+  approvedDealRef String? @unique @db.VarChar(100)
+
+  @@index([kind, status, createdAt])
+  @@index([status, dealDate])
+  @@index([ipHash, createdAt])
+}

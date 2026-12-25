@@ -31,3 +31,6 @@ Thumbs.db
 *.tsbuildinfo
 .vscode/
 .idea/
+
+# Prisma client, sinh lại bằng `prisma generate`
+src/generated/

@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import { isoVn } from "./dates";
+import type { EventView } from "./queries";
+import { absoluteUrl, PAGES, SITE_NAME, type PageKey } from "./site";
+
+type Input = { title: string; description: string; path: string; image: string; article?: { publishedAt: Date; updatedAt: Date } };
+
+export function buildMetadata({ title, description, path, image, article }: Input): Metadata {
+  const url = absoluteUrl(path);
+  const images = [{ url: absoluteUrl(image), width: 1200, height: 630, alt: title }];
+  return {
+    title: path === "/" ? { absolute: title } : title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title, description, url, images,
+      siteName: SITE_NAME,
+      locale: "vi_VN",
+      ...(article
+        ? { type: "article", publishedTime: isoVn(article.publishedAt), modifiedTime: isoVn(article.updatedAt) }
+        : { type: "website" }),
+    },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+export const pageMetadata = (key: PageKey) => () => {
+  const { title, description, path } = PAGES[key];
+  return buildMetadata({ title, description, path, image: `/og/${key}` });
+};
+
+const organizationId = () => `${absoluteUrl("/")}/#organization`;
+
+export const organizationLd = () => ({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": organizationId(),
+      name: SITE_NAME,
+      alternateName: "Câu lạc bộ doanh nhân SBC Đại Việt",
+      url: absoluteUrl("/"),
+      logo: absoluteUrl("/logo.png"),
+      description: PAGES.home.description,
+      parentOrganization: { "@type": "Organization", name: "SBC Việt Nam" },
+    },
+    { "@type": "WebSite", url: absoluteUrl("/"), name: SITE_NAME, inLanguage: "vi", publisher: { "@id": organizationId() } },
+  ],
+});
+
+export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absoluteUrl(it.path) })),
+});
+
+export const eventLd = (e: EventView, description: string) => {
+  const url = absoluteUrl(`/su-kien/${e.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: e.title,
+    description,
+    url,
+    image: absoluteUrl(`/og/su-kien/${e.slug}`),
+    startDate: isoVn(e.startsAt),
+    endDate: isoVn(e.endsAt),
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: `https://schema.org/${e.isOnline ? "Online" : "Offline"}EventAttendanceMode`,
+    location: e.isOnline
+      ? { "@type": "VirtualLocation", url }
+      : { "@type": "Place", name: e.place, address: { "@type": "PostalAddress", addressLocality: e.place, addressCountry: "VN" } },
+    organizer: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+  };
+};
+
+export const articleLd = (p: { slug: string; title: string; excerpt: string; publishedAt: Date; updatedAt: Date }) => ({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: p.title,
+  description: p.excerpt,
+  image: absoluteUrl(`/og/truyen-thong/${p.slug}`),
+  datePublished: isoVn(p.publishedAt),
+  dateModified: isoVn(p.updatedAt),
+  mainEntityOfPage: absoluteUrl(`/truyen-thong/${p.slug}`),
+  inLanguage: "vi",
+  author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+  publisher: { "@id": organizationId() },
+});

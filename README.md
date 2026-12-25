@@ -4,20 +4,20 @@ Next.js 16, Prisma 7, MySQL 8. Cần Node.js 24 trở lên.
 
 ## Chạy trên máy
 
-1. Tạo database trống trong MySQL: `CREATE DATABASE sbc CHARACTER SET utf8mb4;`
-2. Chép `.env.example` thành `.env` rồi điền `DATABASE_URL`, `SITE_URL`, `IP_HASH_SECRET`.
-3. Chạy lần lượt:
+1. Chép `.env.example` thành `.env` rồi điền `DATABASE_URL`, `SITE_URL`, `IP_HASH_SECRET`.
+2. Chạy lần lượt. `db:deploy` tự tạo database nếu tài khoản MySQL có quyền, không thì tạo trước bằng
+   `CREATE DATABASE sbc CHARACTER SET utf8mb4;`
 
 ```sh
 npm install
 npm run db:deploy      # tạo bảng
 npm run db:seed        # ban lãnh đạo, chủ đề 12 tháng, mục tiêu 2027
 npm run db:seed:demo   # tuỳ chọn: sự kiện và bài viết mẫu, chỉ cho máy phát triển
-npm run admin:create   # tạo tài khoản quản trị, hỏi email và mật khẩu
+npm run admin:create   # tạo tài khoản quản trị, hỏi tên đăng nhập, email và mật khẩu
 npm run dev
 ```
 
-Trang quản trị ở `/admin`. Quên mật khẩu thì chạy lại `npm run admin:create` với đúng email đó;
+Trang quản trị ở `/admin`. Quên mật khẩu thì chạy lại `npm run admin:create` với đúng tên đăng nhập đó;
 các máy đang đăng nhập sẽ bị đăng xuất.
 
 ## Gửi email

@@ -198,7 +198,9 @@ model Submission {
 
 model AdminUser {
   id           Int            @id @default(autoincrement())
-  email        String         @unique @db.VarChar(191)
+  username     String         @unique @db.VarChar(191)
+  /// Nơi nhận email gửi thử, không dùng để đăng nhập.
+  email        String         @db.VarChar(191)
   name         String         @db.VarChar(120)
   passwordHash String         @db.VarChar(255)
   createdAt    DateTime       @default(now())

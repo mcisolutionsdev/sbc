@@ -8,10 +8,10 @@ import { login } from "./service";
 import { clearSession, LOGIN_PATH, setSessionCookie } from "./session";
 
 export async function loginAction(_prev: ActionState, form: FormData): Promise<ActionState> {
-  const email = form.get("email");
+  const username = form.get("username");
   const password = form.get("password");
-  if (typeof email !== "string" || typeof password !== "string" || password.length > 200) return failed("Email hoặc mật khẩu không đúng.");
-  const result = await login(getDb(), { email, password, ipHash: await clientIpHash(), now: new Date() });
+  if (typeof username !== "string" || typeof password !== "string" || password.length > 200) return failed("Tên đăng nhập hoặc mật khẩu không đúng.");
+  const result = await login(getDb(), { username, password, ipHash: await clientIpHash(), now: new Date() });
   if (!result.ok) return failed(result.error);
   await setSessionCookie(result.token, result.expiresAt);
   redirect("/admin");

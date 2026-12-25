@@ -15,7 +15,7 @@ export default async function LoginPage() {
         <Image src="/logo.png" alt="SBC" width={78} height={36} priority />
         <h1>Đăng nhập quản trị</h1>
         <ActionForm action={loginAction}>
-          <Input name="email" label="Email" type="email" autoComplete="username" wide />
+          <Input name="username" label="Tên đăng nhập" autoComplete="username" wide />
           <Input name="password" label="Mật khẩu" type="password" autoComplete="current-password" wide />
           <Submit>Đăng nhập</Submit>
         </ActionForm>

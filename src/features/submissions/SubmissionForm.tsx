@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { submitForm, type FormState } from "./actions";
 import type { Kind } from "./schema";
 
@@ -62,10 +62,9 @@ type Props = {
   today?: string;
   noteLabel?: string;
   eventId?: number;
-  doneText?: ReactNode;
 };
 
-export function SubmissionForm({ kind, submitLabel, today, noteLabel, eventId, doneText }: Props) {
+export function SubmissionForm({ kind, submitLabel, today, noteLabel, eventId }: Props) {
   // Không dùng submitForm.bind(null, kind) ở đây: khi form được gửi lúc chưa có JavaScript,
   // mỗi lần dựng lại tạo một hàm bind mới và máy chủ lặp vô hạn. Loại form đi qua ô ẩn "kind".
   const [state, action, pending] = useActionState(submitForm, { status: "idle" } as FormState);
@@ -81,8 +80,17 @@ export function SubmissionForm({ kind, submitLabel, today, noteLabel, eventId, d
   if (state.status === "done")
     return (
       <div className="done" ref={done} tabIndex={-1} role="status">
-        <h3>Đã nhận thông tin</h3>
-        <p>{doneText ?? "Ban Điều hành sẽ kiểm tra và liên hệ qua thông tin anh chị đã cung cấp."}</p>
+        <h3>{kind === "SIGNUP" ? "Đăng ký thành công" : "Đã nhận thông tin"}</h3>
+        {state.emailTo && (
+          <p>
+            Email xác nhận đang được gửi tới <b>{state.emailTo}</b>. Sau vài phút chưa thấy, anh chị xem thêm mục thư rác.
+          </p>
+        )}
+        <p>
+          {kind === "SIGNUP"
+            ? "Ban Điều hành sẽ liên hệ qua thông tin anh chị đã cung cấp nếu lịch thay đổi."
+            : "Ban Điều hành sẽ kiểm tra và liên hệ qua thông tin anh chị đã cung cấp."}
+        </p>
       </div>
     );
 

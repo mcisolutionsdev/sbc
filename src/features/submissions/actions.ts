@@ -1,15 +1,18 @@
 "use server";
 
+import { mailConfig } from "@/features/mail/config";
 import { clientIpHash } from "@/lib/client-ip";
 import { vnDate } from "@/lib/dates";
 import { getDb } from "@/lib/db";
 import { CHECK_FIELDS, type FieldErrors } from "@/lib/form";
+import { siteUrl } from "@/lib/site";
 import { KINDS, parseSubmission } from "./schema";
 import { createSubmission } from "./service";
 
 export type FormState =
   | { status: "idle" }
-  | { status: "done" }
+  /** `emailTo` là địa chỉ sẽ nhận email xác nhận, null khi web chưa gửi được mail. */
+  | { status: "done"; emailTo: string | null }
   | { status: "error"; message: string; errors: FieldErrors; values: Record<string, string> };
 
 export async function submitForm(_prev: FormState, form: FormData): Promise<FormState> {
@@ -18,7 +21,7 @@ export async function submitForm(_prev: FormState, form: FormData): Promise<Form
 
   const raw = Object.fromEntries(form);
   // Ô ẩn với người dùng. Có nội dung nghĩa là bot tự điền: báo thành công nhưng không lưu.
-  if (raw.website) return { status: "done" };
+  if (raw.website) return { status: "done", emailTo: null };
 
   const values = Object.fromEntries(Object.entries(raw).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
   const now = new Date();
@@ -26,8 +29,8 @@ export async function submitForm(_prev: FormState, form: FormData): Promise<Form
   if (!parsed.ok) return { status: "error", message: CHECK_FIELDS, errors: parsed.errors, values };
 
   try {
-    const result = await createSubmission(getDb(), parsed.data, { ipHash: await clientIpHash(), now });
-    if (result.ok) return { status: "done" };
+    const result = await createSubmission(getDb(), parsed.data, { ipHash: await clientIpHash(), now, siteUrl: siteUrl() });
+    if (result.ok) return { status: "done", emailTo: result.emailed && mailConfig() ? parsed.data.email : null };
     return { status: "error", message: result.error, errors: result.field ? { [result.field]: result.error } : {}, values };
   } catch (e) {
     console.error("Không lưu được form", kind, e);

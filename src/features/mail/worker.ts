@@ -28,7 +28,8 @@ export async function runMailTick(db: PrismaClient, { now, siteUrl, send }: Opti
   const result: TickResult = { sent: 0, failed: 0, serverError: null };
   const queue = await db.email.findMany({
     where: { status: "PENDING", nextAttemptAt: { lte: now() } },
-    orderBy: [{ nextAttemptAt: "asc" }, { id: "asc" }],
+    // Email xác nhận (không thuộc thông báo nào) đi trước, không phải chờ hết một đợt gửi hàng loạt.
+    orderBy: [{ notificationId: "asc" }, { nextAttemptAt: "asc" }, { id: "asc" }],
     take: BATCH,
   });
   for (const email of queue) {

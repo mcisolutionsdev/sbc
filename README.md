@@ -27,6 +27,8 @@ các máy đang đăng nhập sẽ bị đăng xuất.
 - Email được ghi vào bảng `Email` trước, rồi tiến trình web gửi dần: cứ 20 giây một lượt, mỗi lượt
   tối đa 20 email. Vì vậy web phải chạy liên tục (`npm start` trên máy chủ), không dùng dịch vụ
   chỉ bật khi có người truy cập.
+- Ai gửi form trên web cũng nhận email xác nhận, tối đa 5 email mỗi giờ cho một địa chỉ. Nội dung ở
+  `src/features/submissions/confirmation.ts`.
 - Máy chủ mail lỗi thì tự thử lại sau 5 phút. Địa chỉ không tồn tại thì ghi lỗi, không thử lại;
   xem ở trang chi tiết của từng thông báo.
 

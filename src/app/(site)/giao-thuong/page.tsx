@@ -1,6 +1,7 @@
-import { ArrowLink, PageIntro, Panel, Steps, Tabs } from "@/components/ui";
+import { ArrowLink, EventRows, PageIntro, Panel, Steps, Tabs } from "@/components/ui";
 import { SubmissionForm } from "@/features/submissions/SubmissionForm";
 import { vnDate } from "@/lib/dates";
+import { getUpcomingEvents } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 import { PAGES } from "@/lib/site";
 
@@ -9,13 +10,19 @@ export const generateMetadata = pageMetadata("trade");
 export default async function TradePage({ searchParams }: PageProps<"/giao-thuong">) {
   const isResult = (await searchParams).muc === "ket-qua";
   const { path } = PAGES.trade;
+  const events = await getUpcomingEvents(4, ["TRADE"]);
   return (
     <>
       <PageIntro
         title="Đăng ký giao thương"
-        lead="Gửi nhu cầu tìm đối tác hoặc khai báo giao dịch đã hoàn tất."
+        lead="Đăng ký sự kiện giao thương, gửi nhu cầu tìm đối tác hoặc khai báo giao dịch đã hoàn tất."
         action={<ArrowLink href={PAGES.report.path}>Xem báo cáo</ArrowLink>}
       />
+      {events.length > 0 && (
+        <Panel title="Sự kiện giao thương sắp tới" action={<ArrowLink href={PAGES.calendar.path}>Xem cả lịch</ArrowLink>} className="spaced">
+          <EventRows events={events} />
+        </Panel>
+      )}
       <Tabs
         label="Loại đăng ký"
         items={[

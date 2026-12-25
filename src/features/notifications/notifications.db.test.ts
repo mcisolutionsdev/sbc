@@ -195,8 +195,11 @@ describe("gửi lỗi", () => {
     await announce();
     await tick(start);
     expect(sent).toHaveLength(BATCH);
+    // Email xác nhận tới sau vẫn được gửi trước phần còn lại của đợt gửi hàng loạt.
+    await db.email.create({ data: { toAddress: "moi@example.org", subject: "Đăng ký thành công", html: "x", text: "x", nextAttemptAt: start } });
     await tick(start);
-    expect(new Set(sent.map((e) => e.toAddress)).size).toBe(32);
+    expect(sent[BATCH]!.toAddress).toBe("moi@example.org");
+    expect(new Set(sent.map((e) => e.toAddress)).size).toBe(33);
   });
 });
 

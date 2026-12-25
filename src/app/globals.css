@@ -93,6 +93,7 @@ main { padding: 30px 0 64px; min-height: 60vh; }
 .panel, .card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
 .panel { padding: 24px; }
 .panel + .panel, .split + .panel { margin-top: 18px; }
+.panel.spaced { margin-bottom: 26px; }
 .split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; }
 .split > .panel { margin: 0; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
@@ -179,7 +180,7 @@ main { padding: 30px 0 64px; min-height: 60vh; }
 .consent input { width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--green); flex-shrink: 0; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .done { margin-top: 18px; padding: 26px; border-radius: 12px; background: #e6f3eb; }
-.done p { margin-top: 8px; color: #245b45; }
+.done p { margin-top: 8px; color: #245b45; overflow-wrap: anywhere; }
 
 /* Báo cáo */
 .chart { display: flex; align-items: flex-end; gap: clamp(4px, 1vw, 12px); height: 220px; margin: 22px 0 14px; }

@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# env (chứa mật khẩu SMTP, DATABASE_URL...)
+.env
+.env*.local
+.env.production
+
+# uploads (ảnh/video bài viết)
+public/uploads/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+.vercel
+*.tsbuildinfo
+.vscode/
+.idea/

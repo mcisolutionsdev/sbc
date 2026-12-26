@@ -29,8 +29,8 @@ các máy đang đăng nhập sẽ bị đăng xuất.
   chỉ bật khi có người truy cập.
 - Ai gửi form trên web cũng nhận email xác nhận, tối đa 5 email mỗi giờ cho một địa chỉ. Nội dung ở
   `src/features/submissions/confirmation.ts`.
-- Duyệt đơn gia nhập thì hội viên mới nhận email chào mừng, nội dung ở `src/features/submissions/welcome.ts`.
-  Từ chối đơn thì không gửi gì.
+- Duyệt hay từ chối đơn nào thì người gửi cũng nhận email kết quả sau 2 phút, nội dung ở
+  `src/features/submissions/result-email.ts`. Chuyển về chờ duyệt trong 2 phút đó thì email không gửi.
 - `MAIL_CC` nhận bản sao: email gửi cho một người thì cc thẳng, nên người nhận thấy địa chỉ này; thông
   báo gửi cho nhiều hội viên thì chỉ nhận một bản cho mỗi thông báo.
 - Máy chủ mail lỗi thì tự thử lại sau 5 phút. Địa chỉ không tồn tại thì ghi lỗi, không thử lại;

@@ -228,15 +228,48 @@ describe("duyệt hồ sơ", () => {
     expect((await reopenSubmission(db, a.id)).ok).toBe(false);
   });
 
-  it("hội viên mới nhận đúng một email chào mừng", async () => {
+  const subjects = async () => (await db.email.findMany({ orderBy: { id: "asc" } })).map((e) => e.subject);
+
+  it("đơn gia nhập: chào mừng người mới, báo người đang là hội viên, bấm hai lần chỉ gửi một", async () => {
     const join = (email: string | null) => db.submission.create({ data: { ...base, email, kind: "JOIN" } });
-    const [first, again, current, noEmail, rejected] = [await join("hoa@example.org"), await join("hoa@example.org"), await join("an@example.org"), await join(null), await join("khac@example.org")];
-    for (const s of [first, first, again, current, noEmail]) await approveSubmission(db, s.id, null);
-    await rejectSubmission(db, rejected.id);
-    const emails = await db.email.findMany();
-    expect(emails.map((e) => [e.toAddress, e.subject])).toEqual([["hoa@example.org", "Chào mừng anh chị gia nhập SBC Đại Việt"]]);
+    const [first, current, noEmail] = [await join("hoa@example.org"), await join("an@example.org"), await join(null)];
+    for (const s of [first, first, current, noEmail]) await approveSubmission(db, s.id, null);
+    expect(await subjects()).toEqual(["Chào mừng anh chị gia nhập SBC Đại Việt", "Anh chị đã là hội viên SBC Đại Việt"]);
+    await tick(new Date());
+    expect(sent).toHaveLength(0);
     await tick(new Date(Date.now() + HOUR));
-    expect(sent.map((e) => e.toAddress)).toEqual(["hoa@example.org"]);
+    expect(sent.map((e) => e.toAddress)).toEqual(["hoa@example.org", "an@example.org"]);
+  });
+
+  it("nhu cầu, giao dịch và đơn bị từ chối đều có email kết quả", async () => {
+    const need = await db.submission.create({ data: { ...base, kind: "NEED" } });
+    const trade = await db.submission.create({ data: { ...base, kind: "TRADE", dealRef: "DV-02", dealValue: 1, dealDate: new Date("2027-05-01") } });
+    const join = await db.submission.create({ data: { ...base, kind: "JOIN" } });
+    await approveSubmission(db, need.id, null);
+    await approveSubmission(db, trade.id, "Hoá đơn 02");
+    await rejectSubmission(db, join.id);
+    expect(await subjects()).toEqual(["Nhu cầu giao thương của anh chị đã được duyệt", "Giao dịch của anh chị đã được ghi nhận", "Kết quả đơn gia nhập SBC Đại Việt"]);
+  });
+
+  it("bấm nhầm rồi chuyển về chờ duyệt thì chỉ gửi kết quả sau cùng", async () => {
+    const need = await db.submission.create({ data: { ...base, kind: "NEED" } });
+    await rejectSubmission(db, need.id);
+    await reopenSubmission(db, need.id);
+    expect(await subjects()).toEqual([]);
+    await approveSubmission(db, need.id, null);
+    expect(await subjects()).toEqual(["Nhu cầu giao thương của anh chị đã được duyệt"]);
+  });
+
+  it("đăng ký sự kiện: báo kết quả, trừ khi sự kiện đã qua hoặc đã huỷ", async () => {
+    const { event } = await createEvent(db, input(), { announceAt: null, reminders: [] }, start);
+    const [a, b, c] = [await signup(event.id, "a@example.org"), await signup(event.id, "b@example.org"), await signup(event.id, "c@example.org")];
+    await approveSubmission(db, a.id, null);
+    await rejectSubmission(db, b.id);
+    await cancelEvent(db, event.id, { notify: false, now: start });
+    await approveSubmission(db, c.id, null);
+    await db.event.update({ where: { id: event.id }, data: { cancelledAt: null, startsAt: new Date(Date.now() - HOUR) } });
+    await rejectSubmission(db, (await signup(event.id, "d@example.org")).id);
+    expect(await subjects()).toEqual(["Đăng ký tham dự đã được duyệt: Kết nối giao thương", "Kết quả đăng ký tham dự: Kết nối giao thương"]);
   });
 
   it("người từng nghỉ gia nhập lại thì được chào mừng", async () => {

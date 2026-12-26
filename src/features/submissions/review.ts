@@ -1,6 +1,9 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { addMemberFromJoin } from "@/features/members/service";
+import { clubContact } from "@/lib/club-contact";
 import { isUniqueViolation } from "@/lib/form";
+import { siteUrl } from "@/lib/site";
+import { welcomeEmail } from "./welcome";
 
 export type ReviewResult = { ok: true; message: string } | { ok: false; error: string; field?: string };
 
@@ -18,8 +21,12 @@ export async function approveSubmission(db: PrismaClient, id: number, proof: str
       });
       if (count === 0) return HANDLED;
       if (s.kind === "JOIN") {
+        const existing = s.email ? await tx.member.findUnique({ where: { email: s.email }, select: { active: true } }) : null;
         await addMemberFromJoin(tx, s);
-        return { ok: true, message: "Đã duyệt và thêm vào danh sách hội viên." };
+        // Người đang là hội viên gửi đơn lần nữa thì không chào mừng lại.
+        if (!s.email || existing?.active) return { ok: true, message: "Đã duyệt và thêm vào danh sách hội viên." };
+        await tx.email.create({ data: { ...welcomeEmail(clubContact(), siteUrl()), toAddress: s.email, dedupeKey: `chao-mung:${id}` } });
+        return { ok: true, message: "Đã duyệt và thêm vào danh sách hội viên. Email chào mừng sẽ được gửi trong ít phút." };
       }
       return { ok: true, message: "Đã duyệt." };
     });

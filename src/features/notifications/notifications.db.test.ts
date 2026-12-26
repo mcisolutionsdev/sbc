@@ -228,6 +228,24 @@ describe("duyệt hồ sơ", () => {
     expect((await reopenSubmission(db, a.id)).ok).toBe(false);
   });
 
+  it("hội viên mới nhận đúng một email chào mừng", async () => {
+    const join = (email: string | null) => db.submission.create({ data: { ...base, email, kind: "JOIN" } });
+    const [first, again, current, noEmail, rejected] = [await join("hoa@example.org"), await join("hoa@example.org"), await join("an@example.org"), await join(null), await join("khac@example.org")];
+    for (const s of [first, first, again, current, noEmail]) await approveSubmission(db, s.id, null);
+    await rejectSubmission(db, rejected.id);
+    const emails = await db.email.findMany();
+    expect(emails.map((e) => [e.toAddress, e.subject])).toEqual([["hoa@example.org", "Chào mừng anh chị gia nhập SBC Đại Việt"]]);
+    await tick(new Date(Date.now() + HOUR));
+    expect(sent.map((e) => e.toAddress)).toEqual(["hoa@example.org"]);
+  });
+
+  it("người từng nghỉ gia nhập lại thì được chào mừng", async () => {
+    await db.member.update({ where: { email: "an@example.org" }, data: { active: false } });
+    const s = await db.submission.create({ data: { ...base, email: "an@example.org", kind: "JOIN" } });
+    expect((await approveSubmission(db, s.id, null)).ok).toBe(true);
+    expect(await db.email.count({ where: { toAddress: "an@example.org" } })).toBe(1);
+  });
+
   it("giao dịch cần căn cứ đối soát và không được trùng mã", async () => {
     const trade = { ...base, kind: "TRADE" as const, dealRef: "DV-01", dealValue: 100, dealDate: new Date("2027-05-01") };
     const [a, b] = [await db.submission.create({ data: trade }), await db.submission.create({ data: trade })];
